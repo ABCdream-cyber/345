@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minecraft 2B2T.XIN shop</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+    body {
+      background: #f0f7ff;
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 220px;
+      background: #1a365d;
+      color: white;
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 16px;
+      color: #90cdf4;
+    }
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 12px 20px;
+      background: none;
+      color: white;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .sidebar button:hover {
+      background: #2a4365;
+    }
+    .sidebar button.active {
+      background: #3182ce;
+      font-weight: bold;
+    }
+    .main {
+      flex: 1;
+      margin-left: 220px;
+      padding: 30px;
+      background: white;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #2d3748;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+    .captcha-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .captcha-display {
+      padding: 10px;
+      background: #edf2f7;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      font-size: 18px;
+      min-width: 80px;
+      text-align: center;
+      color: #2d3748;
+    }
+    .kit-item {
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      background: #f7fafc;
+    }
+    .kit-item h3 {
+      margin-bottom: 8px;
+      color: #2b6cb0;
+    }
+    .kit-item p {
+      color: #4a5568;
+      margin-bottom: 12px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+    .cart-item button {
+      background: #e53e3e;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .message {
+      color: #e53e3e;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+    .ty-content {
+      max-width: 700px;
+      line-height: 1.8;
+      color: #2d3748;
+    }
+    .ty-title {
+      font-size: 28px;
+      color: #dd6b20;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .ty-text {
+      font-size: 18px;
+      background: #fff8e1;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid #f6ad55;
+    }
+    .logout-btn {
+      margin-top: auto;
+      padding: 12px 20px;
+      background: #e53e3e;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      text-align: left;
+    }
+    .logout-btn:hover {
+      background: #c53030;
+    }
+    .login-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .login-tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #4a5568;
+    }
+    .login-tab.active {
+      color: #3182ce;
+      border-bottom: 2px solid #3182ce;
+    }
+    .tab-content { margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>Minecraft 2B2T.XIN</h2>
+  <button id="tab-login" class="active">登录</button>
+  <button id="tab-profile" class="hidden">个人中心</button>
+  <button id="tab-shop" class="hidden">选购物资</button>
+  <button id="tab-cart" class="hidden">购物车</button>
+  <button id="tab-ty" class="hidden">TY组织</button>
+  <button class="logout-btn hidden" id="btn-logout">退出登录</button>
+</div>
+
+<div class="main">
+  <!-- 登录/注册 -->
+  <div id="view-login">
+    <h2>欢迎来到 2B2T.XIN 商城</h2>
+    
+    <div class="login-tabs">
+      <div class="login-tab active" onclick="switchLoginTab('login')">登录</div>
+      <div class="login-tab" onclick="switchLoginTab('register')">注册</div>
+    </div>
+
+    <!-- 登录表单 -->
+    <div id="login-form" class="tab-content">
+      <div class="form-group">
+        <label>QQ邮箱</label>
+        <input type="email" id="login-email" placeholder="yourname@qq.com" />
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="login-pwd" placeholder="******" />
+      </div>
+      <button onclick="loginAccount()" style="background: #3182ce; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px;">
+        登录
+      </button>
+      <p class="message" id="login-message"></p>
+    </div>
+
+    <!-- 注册表单 -->
+    <div id="register-form" class="tab-content hidden">
+      <div class="form-group">
+        <label>自定义账号ID（3-12位字母或数字）</label>
+        <input type="text" id="reg-id" placeholder="例如：Steve123" />
+      </div>
+      <div class="form-group">
+        <label>QQ邮箱（用于登录验证）</label>
+        <input type="email" id="reg-email" placeholder="yourname@qq.com" />
+      </div>
+      <div class="form-group">
+        <label>设置密码（至少6位）</label>
+        <input type="password" id="reg-pwd" placeholder="******" />
+      </div>
+      <div class="form-group">
+        <label>图形验证码</label>
+        <div class="captcha-container">
+          <span class="captcha-display" id="captcha-display">####</span>
+          <button type="button" onclick="refreshCaptcha()">🔄 换一张</button>
+        </div>
+        <input type="text" id="reg-captcha" placeholder="请输入验证码" style="margin-top: 8px;" />
+      </div>
+      <button onclick="registerAccount()" style="background: #38a169; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-size: 16px;">
+        注册账号
+      </button>
+      <p class="message" id="reg-message"></p>
+    </div>
+  </div>
+
+  <!-- 个人中心 -->
+  <div id="view-profile" class="hidden">
+    <h2>个人中心</h2>
+    <p><strong>账号ID：</strong> <span id="show-id"></span></p>
+    <p><strong>绑定邮箱：</strong> <span id="show-email"></span></p>
+    <hr style="margin: 25px 0; border-color: #e2e8f0;" />
+    <h3>更改密码</h3>
+    <div class="form-group">
+      <label>旧密码</label>
+      <input type="password" id="old-pwd" />
+    </div>
+    <div class="form-group">
+      <label>新密码（至少6位）</label>
+      <input type="password" id="new-pwd" />
+    </div>
+    <button onclick="changePassword()" style="background: #dd6b20; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+      确认修改
+    </button>
+    <p class="message" id="pwd-message"></p>
+  </div>
+
+  <!-- 选购物资 -->
+  <div id="view-shop" class="hidden">
+    <h2>选购物资</h2>
+    <div class="kit-item">
+      <h3>钻石套物资 Kit</h3>
+      <p>价格：0.20 元 / 盒</p>
+      <button onclick="addToCart('钻石套物资 Kit', 0.20)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>标准物资 Kit</h3>
+      <p>价格：0.30 元 / 盒</p>
+      <button onclick="addToCart('标准物资 Kit', 0.30)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>建筑材料 Kit 盲盒（20盒）</h3>
+      <p>价格：3.50 元</p>
+      <button onclick="addToCart('建筑材料 Kit 盲盒', 3.50)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>随机25盒 Kit</h3>
+      <p>价格：4.00 元</p>
+      <button onclick="addToCart('随机25盒 Kit', 4.00)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>普通物资 Kit</h3>
+      <p>价格：0.25 元 / 盒</p>
+      <button onclick="addToCart('普通物资 Kit', 0.25)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>PVP专用 Kit</h3>
+      <p>价格：0.28 元 / 盒</p>
+      <button onclick="addToCart('PVP专用 Kit', 0.28)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>PVP补给 Kit</h3>
+      <p>价格：0.15 元 / 盒</p>
+      <button onclick="addToCart('PVP补给 Kit', 0.15)">加入购物车</button>
+    </div>
+    <div class="kit-item">
+      <h3>建造鸡刷</h3>
+      <p>价格：2.00 元 / 个</p>
+      <button onclick="addToCart('建造鸡刷', 2.00)">加入购物车</button>
+    </div>
+  </div>
+
+  <!-- 购物车 -->
+  <div id="view-cart" class="hidden">
+    <h2>购物车</h2>
+    <div id="cart-list"></div>
+    <p id="cart-empty" class="hidden" style="color: #718096; margin-top: 20px;">购物车为空</p>
+  </div>
+
+  <!-- TY组织 -->
+  <div id="view-ty" class="hidden">
+    <div class="ty-content">
+      <div class="ty-title">2B2T.XIN-TY组织招人啦！！</div>
+      <div class="ty-text">
+        组织招人TY审核群Q1042685118萌新协助，加入组织：<br>
+        <strong>物资免费随便拿！</strong><br><br>
+        物资宣传：有kit盲盒、自选kit、鸡刷、建基地等！<br>
+        <strong>物资便宜服务到位！</strong><br><br>
+        物资Q群：<strong>1041022816</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let captchaCode = '';
+  generateCaptcha();
+
+  // 页面加载
+  window.onload = function () {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+      showView('profile');
+    } else {
+      showView('login');
+    }
+  };
+
+  // 切换登录/注册标签
+  function switchLoginTab(tab) {
+    document.querySelectorAll('.login-tab').forEach(el => el.classList.remove('active'));
+    if (tab === 'login') {
+      document.querySelector('.login-tab:nth-child(1)').classList.add('active');
+      document.getElementById('login-form').classList.remove('hidden');
+      document.getElementById('register-form').classList.add('hidden');
+    } else {
+      document.querySelector('.login-tab:nth-child(2)').classList.add('active');
+      document.getElementById('register-form').classList.remove('hidden');
+      document.getElementById('login-form').classList.add('hidden');
+    }
+    document.getElementById('login-message').textContent = '';
+    document.getElementById('reg-message').textContent = '';
+  }
+
+  // 切换主视图
+  function showView(view) {
+    // 隐藏所有主内容
+    document.getElementById('view-login').classList.add('hidden');
+    document.getElementById('view-profile').classList.add('hidden');
+    document.getElementById('view-shop').classList.add('hidden');
+    document.getElementById('view-cart').classList.add('hidden');
+    document.getElementById('view-ty').classList.add('hidden');
+
+    // 重置侧边栏高亮
+    document.querySelectorAll('.sidebar button:not(.logout-btn)').forEach(btn => btn.classList.remove('active'));
+
+    if (view === 'login') {
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('tab-login').classList.add('active');
+      // 隐藏登录后元素
+      ['profile', 'shop', 'cart', 'ty'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.add('hidden');
+      });
+      document.getElementById('btn-logout').classList.add('hidden');
+      switchLoginTab('login'); // 默认显示登录
+    } else {
+      // 显示登录后菜单
+      ['profile', 'shop', 'cart', 'ty'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.remove('hidden');
+      });
+      document.getElementById('btn-logout').classList.remove('hidden');
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.getElementById(`tab-${view}`).classList.add('active');
+
+      if (view === 'profile') {
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        document.getElementById('show-id').textContent = user.id;
+        document.getElementById('show-email').textContent = user.email;
+      }
+      if (view === 'cart') {
+        renderCart();
+      }
+    }
+  }
+
+  // 侧边栏事件
+  document.getElementById('tab-profile').onclick = () => showView('profile');
+  document.getElementById('tab-shop').onclick = () => showView('shop');
+  document.getElementById('tab-cart').onclick = () => showView('cart');
+  document.getElementById('tab-ty').onclick = () => showView('ty');
+  document.getElementById('btn-logout').onclick = function () {
+    if (confirm('确定要退出登录吗？')) {
+      localStorage.removeItem('currentUser');
+      showView('login');
+    }
+  };
+
+  // 验证码
+  function generateCaptcha() {
+    captchaCode = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById('captcha-display').textContent = captchaCode;
+  }
+  function refreshCaptcha() {
+    generateCaptcha();
+  }
+
+  // 登录
+  function loginAccount() {
+    const email = document.getElementById('login-email').value.trim();
+    const pwd = document.getElementById('login-pwd').value;
+    const msgEl = document.getElementById('login-message');
+    msgEl.textContent = '';
+
+    if (!email || !pwd) {
+      msgEl.textContent = '请填写邮箱和密码！';
+      return;
+    }
+    if (!/^[a-zA-Z0-9._%+-]+@qq\.com$/.test(email)) {
+      msgEl.textContent = '必须使用 QQ 邮箱（以 @qq.com 结尾）！';
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const user = users.find(u => u.email === email && u.pwd === pwd);
+
+    if (!user) {
+      msgEl.textContent = '邮箱或密码错误！';
+      return;
+    }
+
+    localStorage.setItem('currentUser', JSON.stringify({ id: user.id, email: user.email }));
+    localStorage.setItem('cart', localStorage.getItem('cart') || '[]'); // 保留原有购物车
+    msgEl.style.color = '#38a169';
+    msgEl.textContent = '✅ 登录成功！';
+    setTimeout(() => showView('profile'), 1000);
+  }
+
+  // 注册
+  function registerAccount() {
+    const id = document.getElementById('reg-id').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pwd = document.getElementById('reg-pwd').value;
+    const captcha = document.getElementById('reg-captcha').value.trim();
+    const msgEl = document.getElementById('reg-message');
+    msgEl.textContent = '';
+
+    if (!id || !email || !pwd || !captcha) {
+      msgEl.textContent = '请填写所有字段！';
+      return;
+    }
+    if (!/^[a-zA-Z0-9]{3,12}$/.test(id)) {
+      msgEl.textContent = '账号ID需为3-12位字母或数字！';
+      return;
+    }
+    if (!/^[a-zA-Z0-9._%+-]+@qq\.com$/.test(email)) {
+      msgEl.textContent = '必须使用 QQ 邮箱（以 @qq.com 结尾）！';
+      return;
+    }
+    if (pwd.length < 6) {
+      msgEl.textContent = '密码至少6位！';
+      return;
+    }
+    if (captcha !== captchaCode) {
+      msgEl.textContent = '验证码错误！';
+      refreshCaptcha();
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    if (users.some(u => u.email === email)) {
+      msgEl.textContent = '该 QQ 邮箱已被注册！';
+      return;
+    }
+
+    users.push({ id, email, pwd });
+    localStorage.setItem('users', JSON.stringify(users));
+    localStorage.setItem('currentUser', JSON.stringify({ id, email }));
+    localStorage.setItem('cart', JSON.stringify([]));
+
+    msgEl.style.color = '#38a169';
+    msgEl.textContent = '✅ 注册成功！即将进入个人中心...';
+    setTimeout(() => showView('profile'), 1500);
+  }
+
+  // 修改密码
+  function changePassword() {
+    const oldPwd = document.getElementById('old-pwd').value;
+    const newPwd = document.getElementById('new-pwd').value;
+    const msgEl = document.getElementById('pwd-message');
+    msgEl.textContent = '';
+
+    if (!oldPwd || !newPwd) {
+      msgEl.textContent = '请填写新旧密码！';
+      return;
+    }
+    if (newPwd.length < 6) {
+      msgEl.textContent = '新密码至少6位！';
+      return;
+    }
+
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    const user = users.find(u => u.id === currentUser.id);
+
+    if (!user || user.pwd !== oldPwd) {
+      msgEl.textContent = '旧密码错误！';
+      return;
+    }
+
+    user.pwd = newPwd;
+    localStorage.setItem('users', JSON.stringify(users));
+    msgEl.style.color = '#38a169';
+    msgEl.textContent = '✅ 密码修改成功！';
+    document.getElementById('old-pwd').value = '';
+    document.getElementById('new-pwd').value = '';
+  }
+
+  // 购物车
+  function getCart() {
+    return JSON.parse(localStorage.getItem('cart') || '[]');
+  }
+  function saveCart(cart) {
+    localStorage.setItem('cart', JSON.stringify(cart));
+  }
+  function addToCart(name, price) {
+    const cart = getCart();
+    cart.push({ name, price });
+    saveCart(cart);
+    alert(`✅ 已将「${name}」加入购物车！`);
+  }
+  function removeFromCart(index) {
+    const cart = getCart();
+    cart.splice(index, 1);
+    saveCart(cart);
+    renderCart();
+  }
+  function renderCart() {
+    const cart = getCart();
+    const listEl = document.getElementById('cart-list');
+    const emptyEl = document.getElementById('cart-empty');
+
+    if (cart.length === 0) {
+      emptyEl.classList.remove('hidden');
+      listEl.innerHTML = '';
+    } else {
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div><strong>${item.name}</strong> — ¥${item.price.toFixed(2)}</div>
+          <button onclick="removeFromCart(${idx})">移除</button>
+        </div>
+      `).join('');
+    }
+  }
+</script>
+
+</body>
+</html>
